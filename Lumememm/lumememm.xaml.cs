@@ -5,15 +5,17 @@ namespace Lumememm;
 public partial class lumememm : ContentPage
 {
     Frame head, body2, body3;
-    BoxView hat;
+    BoxView hat, hat1;
     AbsoluteLayout snowmanLayout;
-
+    Label opacityLabel;
+    Label speedLabel;
     Picker picker;
     Label actionLabel;
     Slider opacitySlider;
     Stepper speedStepper;
-
+    bool isdansing = false;
     bool isNightMode = false;
+    bool isMelted = false;
     Random random = new Random();
 
     public lumememm()
@@ -53,18 +55,21 @@ public partial class lumememm : ContentPage
 
         snowmanLayout = CreateSnowman();
 
+        opacityLabel = new Label { Text = "Läbipaistvus" };
+        speedLabel = new Label { Text = "Kiirus" };
+
         Content = new VerticalStackLayout
-        {
-            Padding = 10,
-            Spacing = 10,
-            Children =
+                {
+                    Padding = 10,
+                    Spacing = 10,
+                    Children =
             {
                 picker,
                 actionButton,
                 actionLabel,
-                new Label{ Text="Läbipaistvus"},
+                opacityLabel,
                 opacitySlider,
-                new Label{ Text="Kiirus"},
+                speedLabel,
                 speedStepper,
                 snowmanLayout
             }
@@ -98,7 +103,6 @@ public partial class lumememm : ContentPage
         AbsoluteLayout.SetLayoutFlags(eye2, AbsoluteLayoutFlags.PositionProportional);
 
 
-        // Пуговицы
         var button1 = CreateCircleShape(16, Colors.Black);
         var button2 = CreateCircleShape(16, Colors.Black);
         var button3 = CreateCircleShape(16, Colors.Black);
@@ -111,28 +115,38 @@ public partial class lumememm : ContentPage
         AbsoluteLayout.SetLayoutFlags(button2, AbsoluteLayoutFlags.PositionProportional);
         AbsoluteLayout.SetLayoutFlags(button3, AbsoluteLayoutFlags.PositionProportional);
 
-        // Ведро
         hat = new BoxView
         {
             Color = Colors.DarkGray,
             WidthRequest = 80,
+            HeightRequest = 20,
+           
+        };
+
+        AbsoluteLayout.SetLayoutBounds(hat, new Rect(0.5, 0.3, 80, 20));
+        AbsoluteLayout.SetLayoutFlags(hat, AbsoluteLayoutFlags.PositionProportional);
+
+        hat1 = new BoxView
+        {
+            Color = Colors.DarkGray,
+            WidthRequest = 60,
             HeightRequest = 40
         };
 
-        AbsoluteLayout.SetLayoutBounds(hat, new Rect(0.5, 0.3, 80, 40));
-        AbsoluteLayout.SetLayoutFlags(hat, AbsoluteLayoutFlags.PositionProportional);
+        AbsoluteLayout.SetLayoutBounds(hat1, new Rect(0.5, 0.2, 60, 40));
+        AbsoluteLayout.SetLayoutFlags(hat1, AbsoluteLayoutFlags.PositionProportional);
 
         var nose = new Polygon
         {
             Points = new PointCollection
     {
-        new Point(0, 0.5),   // середина слева
-        new Point(1, 0),     // верх справа
-        new Point(1, 1)      // низ справа
+        new Point(0, 15),   // серединаслева 
+        new Point(15, 5),     // верх справа
+        new Point(15, 15)      // низ справа
     },
             Fill = Colors.Orange,
             WidthRequest = 25,
-            HeightRequest = 20
+            HeightRequest = 15
         };
         AbsoluteLayout.SetLayoutBounds(nose, new Rect(0.5, 0.42, -1, -1));
         AbsoluteLayout.SetLayoutFlags(nose, AbsoluteLayoutFlags.PositionProportional);
@@ -149,10 +163,19 @@ public partial class lumememm : ContentPage
         layout.Children.Add(button2);
         layout.Children.Add(button3);
         layout.Children.Add(hat);
+        layout.Children.Add(hat1);
 
         return layout;
     }
-
+    private async Task DanceLoop(uint speed)
+    {
+        while (isdansing)
+        {
+            await snowmanLayout.TranslateTo(-50, 0, speed);
+            await snowmanLayout.TranslateTo(50, 0, speed);
+            await snowmanLayout.TranslateTo(0, 0, speed);
+        }
+    }
     private Frame CreateCircle(double size)
     {
         return new Frame
@@ -171,18 +194,6 @@ public partial class lumememm : ContentPage
             WidthRequest = size,
             HeightRequest = size,
             Fill = new SolidColorBrush(color)
-        };
-    }
-    private Frame CreateDot(double size, Color color)
-    {
-        return new Frame
-        {
-            BackgroundColor = color,
-            WidthRequest = size,
-            HeightRequest = size,
-            CornerRadius = (float)(size / 2),
-            HasShadow = false,
-            Padding = 0
         };
     }
 
@@ -211,16 +222,19 @@ public partial class lumememm : ContentPage
 
             case "Muuda ämbri värv":
                 hat.Color = Color.FromRgb(random.Next(256), random.Next(256), random.Next(256));
+                hat1.Color = Color.FromRgb(random.Next(256), random.Next(256), random.Next(256));
                 break;
 
             case "Sulata":
-                await snowmanLayout.ScaleTo(0.5, speed);
+                SulataSnowman();
                 break;
 
             case "Tantsi":
-                await snowmanLayout.TranslateTo(-50, 0, speed);
-                await snowmanLayout.TranslateTo(50, 0, speed);
-                await snowmanLayout.TranslateTo(0, 0, speed);
+                isdansing = !isdansing;
+
+                if (isdansing)
+                    _ = DanceLoop(speed);
+
                 break;
 
             case "Ütle midagi":
@@ -230,9 +244,33 @@ public partial class lumememm : ContentPage
             case "Öörežiim":
                 ToggleNightMode();
                 break;
+
         }
     }
 
+    private async Task SulataSnowman()
+    {
+        if (!isMelted)
+        {
+            isMelted = true;
+
+            await Task.WhenAll(
+            snowmanLayout.ScaleTo(0.6, 1000),
+            snowmanLayout.FadeTo(0, 1000),
+            snowmanLayout.TranslateTo(0, 80, 1000)
+        );
+        }
+        else
+        {
+            isMelted = false;
+
+            await Task.WhenAll(
+            snowmanLayout.ScaleTo(1, 1000),
+            snowmanLayout.FadeTo(1, 1000),
+            snowmanLayout.TranslateTo(0, 0, 1000)
+        );
+        }
+    }
     private void OnSliderChanged(object sender, ValueChangedEventArgs e)
     {
         snowmanLayout.Opacity = e.NewValue;
@@ -245,13 +283,17 @@ public partial class lumememm : ContentPage
         if (isNightMode)
         {
             BackgroundColor = Colors.Black;
-            head.BackgroundColor = Colors.White;
-            body2.BackgroundColor = Colors.White;
-            body3.BackgroundColor = Colors.White;
+            actionLabel.TextColor = Colors.White;
+            opacityLabel.TextColor = Colors.White;
+            speedLabel.TextColor = Colors.White;
+
         }
         else
         {
             BackgroundColor = Colors.SkyBlue;
+            actionLabel.TextColor = Colors.Black;
+            opacityLabel.TextColor = Colors.Black;
+            speedLabel.TextColor = Colors.Black;
         }
     }
 }
