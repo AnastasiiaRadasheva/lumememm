@@ -26,7 +26,7 @@ public partial class lumememm : ContentPage
         picker.Items.Add("Peida lumememm");
         picker.Items.Add("Näita lumememm");
         picker.Items.Add("Muuda värvi");
-        picker.Items.Add("Muuda ämbri värv");
+        picker.Items.Add("Muuda mütsi värv");
         picker.Items.Add("Sulata");
         picker.Items.Add("Tantsi");
         picker.Items.Add("Ütle midagi");
@@ -139,11 +139,11 @@ public partial class lumememm : ContentPage
         var nose = new Polygon
         {
             Points = new PointCollection
-    {
-        new Point(0, 15),   // серединаслева 
-        new Point(15, 5),     // верх справа
-        new Point(15, 15)      // низ справа
-    },
+            {
+                new Point(0, 15),   // серединаслева 
+                new Point(15, 5),     // верх справа
+                new Point(15, 15)      // низ справа
+            },
             Fill = Colors.Orange,
             WidthRequest = 25,
             HeightRequest = 15
@@ -171,6 +171,7 @@ public partial class lumememm : ContentPage
     {
         while (isdansing)
         {
+
             await snowmanLayout.TranslateTo(-50, 0, speed);
             await snowmanLayout.TranslateTo(50, 0, speed);
             await snowmanLayout.TranslateTo(0, 0, speed);
@@ -203,7 +204,7 @@ public partial class lumememm : ContentPage
 
         string action = picker.SelectedItem.ToString();
         actionLabel.Text = "Valitud tegevus: " + action;
-        uint speed = (uint)speedStepper.Value;
+        uint speed = 2000-(uint)speedStepper.Value;
 
         switch (action)
         {
@@ -220,7 +221,7 @@ public partial class lumememm : ContentPage
                 head.BackgroundColor = body2.BackgroundColor = body3.BackgroundColor = color;
                 break;
 
-            case "Muuda ämbri värv":
+            case "Muuda mütsi värv":
                 hat.Color = Color.FromRgb(random.Next(256), random.Next(256), random.Next(256));
                 hat1.Color = Color.FromRgb(random.Next(256), random.Next(256), random.Next(256));
                 break;
@@ -286,6 +287,7 @@ public partial class lumememm : ContentPage
             actionLabel.TextColor = Colors.White;
             opacityLabel.TextColor = Colors.White;
             speedLabel.TextColor = Colors.White;
+            picker.TextColor = Colors.White;
 
         }
         else
@@ -294,6 +296,7 @@ public partial class lumememm : ContentPage
             actionLabel.TextColor = Colors.Black;
             opacityLabel.TextColor = Colors.Black;
             speedLabel.TextColor = Colors.Black;
+            picker.TextColor = Colors.Black;
         }
     }
 }
